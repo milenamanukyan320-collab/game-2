@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Հայերեն բառապաշար | Armenian Vocabulary Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #13132a;
+    --card: #1a1a35;
+    --accent: #f0a500;
+    --accent2: #e05a5a;
+    --correct: #3ecf8e;
+    --wrong: #e05a5a;
+    --text: #f0ebe0;
+    --muted: #7a7a9a;
+    --border: rgba(240,165,0,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px 48px;
+    background-image: radial-gradient(ellipse at 20% 10%, rgba(240,165,0,0.07) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 90%, rgba(224,90,90,0.07) 0%, transparent 60%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .title-hy {
+    font-family: 'Noto Serif Armenian', serif;
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    line-height: 1.3;
+  }
+
+  .title-en {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .scoreboard {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    margin-bottom: 28px;
+    animation: fadeDown 0.7s 0.1s ease both;
+  }
+
+  .score-block {
+    text-align: center;
+  }
+
+  .score-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .score-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+
+  .score-value.correct { color: var(--correct); }
+  .score-value.wrong   { color: var(--wrong); }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 520px;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    animation: fadeDown 0.7s 0.15s ease both;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 28px 28px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.45);
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 18px 18px 0 0;
+  }
+
+  .question-num {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .english-word {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(28px, 8vw, 42px);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -1px;
+  }
+
+  .instruction {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 26px;
+    letter-spacing: 1px;
+  }
+
+  .instruction span {
+    font-family: 'Noto Serif Armenian', serif;
+    color: var(--accent);
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .opt-btn {
+    background: var(--surface);
+    border: 1.5px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 16px 12px;
+    color: var(--text);
+    font-family: 'Noto Serif Armenian', serif;
+    font-size: clamp(15px, 3.5vw, 19px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    text-align: center;
+    line-height: 1.3;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: rgba(240,165,0,0.10);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .opt-btn.correct-ans {
+    background: rgba(62,207,142,0.15);
+    border-color: var(--correct);
+    color: var(--correct);
+    animation: pulse-correct 0.4s ease;
+  }
+
+  .opt-btn.wrong-ans {
+    background: rgba(224,90,90,0.13);
+    border-color: var(--wrong);
+    color: var(--wrong);
+    animation: shake 0.35s ease;
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .feedback {
+    margin-top: 18px;
+    min-height: 28px;
+    font-size: 13px;
+    text-align: center;
+    font-family: 'Noto Serif Armenian', serif;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feedback.show { opacity: 1; }
+  .feedback.ok { color: var(--correct); }
+  .feedback.bad { color: var(--wrong); }
+
+  .next-btn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 14px;
+    background: linear-gradient(90deg, var(--accent), #d4780a);
+    border: none;
+    border-radius: 12px;
+    color: #0d0d1a;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .next-btn.visible {
+    opacity: 1;
+    pointer-events: all;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .next-btn:hover { opacity: 0.88; }
+  .next-btn:active { transform: scale(0.98); }
+
+  /* Result screen */
+  .result-screen {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 40px 28px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.45);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .result-screen.active { display: flex; }
+
+  .result-emoji {
+    font-size: 56px;
+    margin-bottom: 4px;
+  }
+
+  .result-title {
+    font-family: 'Noto Serif Armenian', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .result-score-big {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .result-score-big span { color: var(--accent); }
+
+  .result-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .restart-btn {
+    margin-top: 12px;
+    padding: 14px 40px;
+    background: linear-gradient(90deg, var(--accent), #d4780a);
+    border: none;
+    border-radius: 12px;
+    color: #0d0d1a;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .restart-btn:hover { opacity: 0.85; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+
+  @keyframes pulse-correct {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-hy">Հայերեն բառապաշար</div>
+  <div class="title-en">Armenian Vocabulary Quiz</div>
+</header>
+
+<div class="scoreboard">
+  <div class="score-block">
+    <div class="score-label">Ճիշտ · Correct</div>
+    <div class="score-value correct" id="sc-correct">0</div>
+  </div>
+  <div class="score-block">
+    <div class="score-label">Հարց · Question</div>
+    <div class="score-value" id="sc-current">1 / 50</div>
+  </div>
+  <div class="score-block">
+    <div class="score-label">Սխալ · Wrong</div>
+    <div class="score-value wrong" id="sc-wrong">0</div>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+</div>
+
+<!-- Quiz card -->
+<div class="card" id="quiz-card">
+  <div class="question-num" id="q-num">Հարց 1 / 50</div>
+  <div class="english-word" id="english-word">house</div>
+  <div class="instruction">Ընտրի՛ր ճիշտ հայերեն թարգմանությունը — <span>Choose the correct Armenian translation</span></div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="next-btn">Հաջորդ → NEXT</button>
+</div>
+
+<!-- Result screen -->
+<div class="result-screen" id="result-screen">
+  <div class="result-emoji" id="result-emoji">🏆</div>
+  <div class="result-title" id="result-title">Շնորհավո՜ր</div>
+  <div class="result-score-big" id="result-score-big"><span>0</span> / 50</div>
+  <div class="result-sub" id="result-sub">ճիշտ պատասխան · correct answers</div>
+  <button class="restart-btn" onclick="restartGame()">↻ Կրկին խաղալ · Play Again</button>
+</div>
+
+<script>
+const DATA = [
+  { en:"house",       opts:["ձուկ","ծառ","քար","տուն"],       answer:"տուն" },
+  { en:"school",      opts:["ծով","ձմեռ","գայլ","դպրոց"],     answer:"դպրոց" },
+  { en:"book",        opts:["արև","ջուր","սեղան","գիրք"],      answer:"գիրք" },
+  { en:"pen",         opts:["տուն","մեքենա","լուսին","գրիչ"],  answer:"գրիչ" },
+  { en:"table",       opts:["շուն","երկինք","ձուկ","սեղան"],   answer:"սեղան" },
+  { en:"chair",       opts:["գետ","քար","արև","աթոռ"],         answer:"աթոռ" },
+  { en:"water",       opts:["գիրք","սեղան","տուն","ջուր"],     answer:"ջուր" },
+  { en:"milk",        opts:["մեքենա","ծառ","դպրոց","կաթ"],     answer:"կաթ" },
+  { en:"bread",       opts:["գայլ","գետ","լուսին","հաց"],      answer:"հաց" },
+  { en:"apple",       opts:["քար","սեղան","մեքենա","խնձոր"],   answer:"խնձոր" },
+  { en:"dog",         opts:["գիրք","արև","ջուր","շուն"],        answer:"շուն" },
+  { en:"cat",         opts:["տուն","ծառ","գետ","կատու"],        answer:"կատու" },
+  { en:"sun",         opts:["սեղան","գայլ","գիրք","արև"],       answer:"արև" },
+  { en:"moon",        opts:["ջուր","մեքենա","քար","լուսին"],    answer:"լուսին" },
+  { en:"car",         opts:["ծառ","գիրք","շուն","մեքենա"],      answer:"մեքենա" },
+  { en:"phone",       opts:["սեղան","գետ","գայլ","հեռախոս"],   answer:"հեռախոս" },
+  { en:"friend",      opts:["քար","արև","ջուր","ընկեր"],        answer:"ընկեր" },
+  { en:"family",      opts:["մեքենա","ծառ","գիրք","ընտանիք"],  answer:"ընտանիք" },
+  { en:"mother",      opts:["շուն","գետ","սեղան","մայր"],       answer:"մայր" },
+  { en:"father",      opts:["լուսին","ջուր","քար","հայր"],      answer:"հայր" },
+  { en:"sister",      opts:["գիրք","արև","մեքենա","քույր"],     answer:"քույր" },
+  { en:"brother",     opts:["ծառ","գետ","սեղան","եղբայր"],      answer:"եղբայր" },
+  { en:"food",        opts:["քար","շուն","լուսին","ուտելիք"],   answer:"ուտելիք" },
+  { en:"door",        opts:["ջուր","գիրք","մեքենա","դուռ"],     answer:"դուռ" },
+  { en:"window",      opts:["գետ","արև","ծառ","պատուհան"],      answer:"պատուհան" },
+  { en:"city",        opts:["շուն","գիրք","քար","քաղաք"],       answer:"քաղաք" },
+  { en:"country",     opts:["ջուր","մեքենա","արև","երկիր"],     answer:"երկիր" },
+  { en:"river",       opts:["սեղան","գայլ","գիրք","գետ"],       answer:"գետ" },
+  { en:"mountain",    opts:["մեքենա","ջուր","շուն","լեռ"],      answer:"լեռ" },
+  { en:"computer",    opts:["քար","ծառ","գետ","համակարգիչ"],    answer:"համակարգիչ" },
+  { en:"teacher",     opts:["արև","գիրք","ջուր","ուսուցիչ"],    answer:"ուսուցիչ" },
+  { en:"student",     opts:["շուն","մեքենա","սեղան","ուսանող"],  answer:"ուսանող" },
+  { en:"language",    opts:["քար","գետ","ծառ","լեզու"],          answer:"լեզու" },
+  { en:"weather",     opts:["գիրք","ջուր","մեքենա","եղանակ"],   answer:"եղանակ" },
+  { en:"morning",     opts:["արև","շուն","գետ","առավոտ"],        answer:"առավոտ" },
+  { en:"evening",     opts:["քար","ծառ","գիրք","երեկո"],         answer:"երեկո" },
+  { en:"night",       opts:["ջուր","մեքենա","սեղան","գիշեր"],   answer:"գիշեր" },
+  { en:"day",         opts:["շուն","գետ","քար","օր"],            answer:"օր" },
+  { en:"week",        opts:["գիրք","արև","ծառ","շաբաթ"],         answer:"շաբաթ" },
+  { en:"month",       opts:["մեքենա","ջուր","գետ","ամիս"],        answer:"ամիս" },
+  { en:"year",        opts:["սեղան","քար","շուն","տարի"],         answer:"տարի" },
+  { en:"money",       opts:["գիրք","ծառ","գետ","փող"],           answer:"փող" },
+  { en:"market",      opts:["արև","ջուր","մեքենա","շուկա"],      answer:"շուկա" },
+  { en:"job",         opts:["քար","շուն","գիրք","աշխատանք"],     answer:"աշխատանք" },
+  { en:"travel",      opts:["սեղան","գետ","ծառ","ճանապարհորդություն"], answer:"ճանապարհորդություն" },
+  { en:"airport",     opts:["ջուր","մեքենա","քար","օդանավակայան"], answer:"օդանավակայան" },
+  { en:"hospital",    opts:["գիրք","արև","շուն","հիվանդանոց"],   answer:"հիվանդանոց" },
+  { en:"medicine",    opts:["ծառ","գետ","սեղան","դեղ"],           answer:"դեղ" },
+  { en:"restaurant",  opts:["քար","ջուր","մեքենա","ռեստորան"],   answer:"ռեստորան" },
+  { en:"bag",         opts:["շուն","գիրք","արև","պայուսակ"],      answer:"պայուսակ" },
+];
+
+// Shuffle helper
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let questions = [];
+let current = 0;
+let correct = 0;
+let wrong = 0;
+let answered = false;
+
+function initGame() {
+  questions = shuffle(DATA);
+  current = 0; correct = 0; wrong = 0; answered = false;
+  document.getElementById('result-screen').classList.remove('active');
+  document.getElementById('quiz-card').style.display = '';
+  updateScoreboard();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('q-num').textContent = `Հարց ${current + 1} / ${total}`;
+  document.getElementById('english-word').textContent = q.en;
+  document.getElementById('sc-current').textContent = `${current + 1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${(current / total) * 100}%`;
+
+  const feedback = document.getElementById('feedback');
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.classList.remove('visible');
+
+  // Shuffle option order
+  const opts = shuffle(q.opts);
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => handleAnswer(opt, btn));
+    container.appendChild(btn);
+  });
+
+  // Animate card in
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'fadeUp 0.4s ease both';
+}
+
+function handleAnswer(chosen, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => { b.disabled = true; });
+
+  const feedback = document.getElementById('feedback');
+
+  if (chosen === q.answer) {
+    btn.classList.add('correct-ans');
+    correct++;
+    feedback.textContent = '✓ Ճիշտ է! — Correct!';
+    feedback.className = 'feedback show ok';
+  } else {
+    btn.classList.add('wrong-ans');
+    wrong++;
+    // Highlight the correct one
+    allBtns.forEach(b => {
+      if (b.textContent === q.answer) b.classList.add('correct-ans');
+    });
+    feedback.textContent = `✗ Սխալ — Wrong! Ճիշտն է: ${q.answer}`;
+    feedback.className = 'feedback show bad';
+  }
+
+  updateScoreboard();
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.textContent = current + 1 < questions.length
+    ? 'Հաջորդ → NEXT'
+    : 'Ավարտ → FINISH';
+  nextBtn.classList.add('visible');
+}
+
+function updateScoreboard() {
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-wrong').textContent = wrong;
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.classList.add('active');
+
+  const pct = Math.round((correct / questions.length) * 100);
+  let emoji = '🏆', title = 'Բրավո! Հիանալի արդյունք!';
+  if (pct < 50) { emoji = '📚'; title = 'Շարունակի՛ր սովորել!'; }
+  else if (pct < 75) { emoji = '👍'; title = 'Լավ արդյունք!'; }
+  else if (pct < 90) { emoji = '⭐'; title = 'Շատ լավ!'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score-big').innerHTML = `<span>${correct}</span> / ${questions.length}`;
+  document.getElementById('progress-fill').style.width = '100%';
+}
+
+function restartGame() {
+  initGame();
+}
+
+initGame();
+</script>
+</body>
+</html>
